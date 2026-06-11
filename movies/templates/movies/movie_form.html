@@ -1,0 +1,112 @@
+{% extends "movies/base.html" %}
+
+{% block title %}{{ form_title }} — Movie Catalog{% endblock %}
+
+{% block content %}
+<div class="form-page">
+    <div class="form-page__nav">
+        {% if is_search_mode %}
+        <a href="{% url 'movie_list' %}" class="back-link">
+            <span class="back-link__arrow">←</span> Back to Catalog
+        </a>
+        {% else %}
+        <a href="{% url 'movie_detail' movie.pk %}" class="back-link">
+            <span class="back-link__arrow">←</span> Back to {{ movie.title }}
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="form-card">
+        <div class="form-card__header">
+            <h1 class="form-card__title">{{ form_title }}</h1>
+            {% if is_search_mode %}
+            <p class="form-card__subtitle">Enter a movie title to search and import from OMDb.</p>
+            {% else %}
+            <p class="form-card__subtitle">Update the details for this movie.</p>
+            {% endif %}
+        </div>
+
+        <div class="form-card__body">
+            <form method="post" class="form" novalidate>
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                <div class="form-alert form-alert--error">
+                    {% for error in form.non_field_errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if is_search_mode %}
+                    <div class="form-group autocomplete-wrapper">
+                        <label for="{{ form.title.id_for_label }}" class="form-label">{{ form.title.label }}</label>
+                        {{ form.title }}
+                        <div class="autocomplete-dropdown" id="autocomplete-dropdown" style="display: none;"></div>
+                        {% if form.title.errors %}
+                        <div class="form-error">{{ form.title.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                
+                {% else %}
+                    <div class="form-group">
+                        <label for="{{ form.title.id_for_label }}" class="form-label">{{ form.title.label }}</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                        <div class="form-error">{{ form.title.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="{{ form.director.id_for_label }}" class="form-label">{{ form.director.label }}</label>
+                            {{ form.director }}
+                            {% if form.director.errors %}
+                            <div class="form-error">{{ form.director.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="{{ form.official_rating.id_for_label }}" class="form-label">
+                                {{ form.official_rating.label }}
+                                <span class="official-rating-display" id="official-rating-stars"></span>
+                            </label>
+                            {{ form.official_rating }}
+                            {% if form.official_rating.errors %}
+                            <div class="form-error">{{ form.official_rating.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="form-grid" style="grid-template-columns: 1fr 140px;">
+                        <div class="form-group">
+                            <label for="{{ form.poster_url.id_for_label }}" class="form-label">{{ form.poster_url.label }}</label>
+                            {{ form.poster_url }}
+                            {% if form.poster_url.errors %}
+                            <div class="form-error">{{ form.poster_url.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="poster-preview" id="poster-preview" style="display: none;">
+                            <img src="" alt="Poster preview" id="poster-preview-image">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.description.id_for_label }}" class="form-label">{{ form.description.label }}</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                        <div class="form-error">{{ form.description.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary btn--lg" style="width: 100%;">
+                        {{ submit_label }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

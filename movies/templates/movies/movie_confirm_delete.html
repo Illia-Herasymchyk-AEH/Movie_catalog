@@ -1,0 +1,30 @@
+            Хотя обычно такие страницы тоже наследуют базовый шаблон. В нашем случае это скорее кусок кода для вставки. -->
+<div class="form-page" id="delete-confirm-page">
+    <div class="form-page__nav">
+        <a href="{% url 'movie_detail' movie.pk %}" class="back-link" id="delete-back-link">
+            <span class="back-link__arrow">←</span> Back to {{ movie.title }}
+        </a>
+    </div>
+
+    <div class="delete-card" id="delete-card">
+        <h1 class="delete-card__title">Delete Movie</h1>
+        <p class="delete-card__text">
+            Are you sure you want to permanently delete
+            <strong>"{{ movie.title }}"</strong> by <strong>{{ movie.director }}</strong>?
+        </p>
+        <p class="delete-card__warning">
+            This action cannot be undone. All {{ movie.review_count }} associated review{{ movie.review_count|pluralize
+            }} will also be deleted.
+        </p>
+
+        <form method="post" class="delete-card__actions" id="delete-form">
+            {% csrf_token %}
+            <a href="{% url 'movie_detail' movie.pk %}" class="btn btn--secondary btn--lg" id="cancel-delete-btn">
+                Cancel
+            </a>
+            <button type="submit" class="btn btn--danger btn--lg" id="confirm-delete-btn">
+                Delete Permanently
+            </button>
+        </form>
+    </div>
+</div>

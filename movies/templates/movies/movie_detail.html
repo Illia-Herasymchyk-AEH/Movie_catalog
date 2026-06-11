@@ -1,0 +1,163 @@
+{% extends "movies/base.html" %}
+{% load movie_filters %}
+
+{% block title %}{{ movie.title }} — Movie Catalog{% endblock %}
+
+{% block content %}
+<div class="detail-page">
+    <div class="detail-page__nav">
+        <a href="{% url 'movie_list' %}" class="back-link">
+            <span class="back-link__arrow">←</span> Back to Catalog
+        </a>
+    </div>
+
+    <article class="movie-hero">
+        <div class="movie-hero__poster">
+            {% if movie.poster_url %}
+            <img src="{{ movie.poster_url }}" alt="{{ movie.title }} poster" class="movie-hero__image">
+            {% else %}
+            <div class="movie-hero__placeholder">
+                <span class="movie-hero__placeholder-icon">🎬</span>
+                <span class="movie-hero__placeholder-text">No Poster Available</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="movie-hero__info">
+            <h1 class="movie-hero__title">{{ movie.title }}</h1>
+            
+            <div class="movie-hero__director">
+                <span class="movie-hero__label">Directed by</span>
+                <span class="movie-hero__director-name">{{ movie.director }}</span>
+            </div>
+
+            <div class="dual-rating">
+                <div class="rating-box rating-box--official">
+                    <h3 class="rating-box__title">Official Rating</h3>
+                    <div class="rating-box__score">
+                        <span class="rating-box__number">{{ movie.official_rating }}</span><span class="rating-box__max">/10</span>
+                    </div>
+                    <div class="rating-box__bar">
+                        <div class="rating-box__fill" data-width="{{ movie.official_rating|rating_percentage:10 }}"></div>
+                    </div>
+                </div>
+
+                <div class="rating-box rating-box--user">
+                    <h3 class="rating-box__title">User Rating</h3>
+                    <div class="rating-box__score">
+                        {% if avg_rating > 0 %}
+                        <span class="rating-box__number">{{ avg_rating }}</span><span class="rating-box__max">/5</span>
+                        {% else %}
+                        <span class="rating-box__number rating-box__number--none">—</span>
+                        {% endif %}
+                    </div>
+                    <div class="rating-box__stars" aria-label="Rating: {{ avg_rating }} out of 5 stars">
+                        {% if avg_rating > 0 %}
+                            {% for i in avg_rating|star_range %}
+                                <span class="star star--filled">★</span>
+                            {% endfor %}
+                            {% for i in avg_rating|empty_star_range:5 %}
+                                <span class="star star--empty">★</span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="rating-box__no-reviews">No reviews yet</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="movie-hero__description">
+                {{ movie.description|linebreaksbr }}
+            </div>
+
+            <div class="movie-hero__actions">
+                <a href="{% url 'movie_edit' movie.pk %}" class="btn btn--secondary">Edit Movie</a>
+                <a href="{% url 'movie_delete' movie.pk %}" class="btn btn--secondary btn--danger-outline">Delete</a>
+            </div>
+        </div>
+    </article>
+
+    <section class="reviews-section" id="reviews-section">
+        <div class="reviews-section__header">
+            <h2 class="reviews-section__title">
+                Reviews & Ratings
+            </h2>
+        </div>
+
+        <div class="review-form-card" id="review-form-card">
+            <h3 class="review-form-card__title">Write a Review</h3>
+            <p class="review-form-card__subtitle">Share your thoughts — no account needed.</p>
+
+            <form method="post" class="form" id="review-form">
+                {% csrf_token %}
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="{{ review_form.reviewer_name.id_for_label }}" class="form-label">Name</label>
+                        {{ review_form.reviewer_name }}
+                        {% if review_form.reviewer_name.errors %}
+                        <div class="form-error">{{ review_form.reviewer_name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Rating</label>
+                        <div class="star-picker" id="star-picker" data-target="{{ review_form.star_rating.auto_id }}">
+                            <button type="button" class="star-picker__star" data-value="1">★</button>
+                            <button type="button" class="star-picker__star" data-value="2">★</button>
+                            <button type="button" class="star-picker__star" data-value="3">★</button>
+                            <button type="button" class="star-picker__star" data-value="4">★</button>
+                            <button type="button" class="star-picker__star" data-value="5">★</button>
+                            <span class="star-picker__label" id="star-picker-label"></span>
+                        </div>
+                        {{ review_form.star_rating }}
+                        {% if review_form.star_rating.errors %}
+                        <div class="form-error">{{ review_form.star_rating.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ review_form.comment.id_for_label }}" class="form-label">Review</label>
+                    {{ review_form.comment }}
+                    {% if review_form.comment.errors %}
+                    <div class="form-error">{{ review_form.comment.errors.0 }}</div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn btn--primary">Post Review</button>
+            </form>
+        </div>
+
+        {% if reviews %}
+        <div class="reviews-list">
+            {% for review in reviews %}
+            <div class="review-card">
+                <div class="review-card__header">
+                    <div class="review-card__author-avatar">
+                        {{ review.reviewer_name|make_list|first|upper }}
+                    </div>
+                    <div class="review-card__meta">
+                        <div class="review-card__author-name">{{ review.reviewer_name }}</div>
+                        <div class="review-card__date">{{ review.created_at|date:"M j, Y" }}</div>
+                    </div>
+                    <div class="review-card__rating">
+                        {% for i in review.star_rating|star_range %}
+                            <span class="star star--filled">★</span>
+                        {% endfor %}
+                        {% for i in review.star_rating|empty_star_range:5 %}
+                            <span class="star star--empty">★</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="review-card__body">
+                    {{ review.comment|linebreaksbr }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+    </section>
+</div>
+{% endblock %}

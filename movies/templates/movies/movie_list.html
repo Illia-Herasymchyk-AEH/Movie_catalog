@@ -1,0 +1,108 @@
+{% extends "movies/base.html" %}
+{% load movie_filters %}
+
+{% block title %}Movie Catalog — Browse Films{% endblock %}
+
+{% block content %}
+<section class="hero" id="hero-section">
+    <div class="hero__content">
+        <h1 class="hero__title">Discover <span class="hero__accent">Amazing</span> Films</h1>
+        <p class="hero__subtitle">Browse our curated collection, read reviews, and share your ratings with the world.</p>
+        <div class="hero__stats">
+            <div class="hero__stat">
+                <span class="hero__stat-number">{{ total_movies }}</span>
+                <span class="hero__stat-label">Movie{{ total_movies|pluralize }}</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="movie-grid-section">
+    <div class="section__container">
+        <div class="section__header">
+            <h2 class="section__title">All Movies</h2>
+
+            <div class="section__controls" id="section-controls">
+                <div class="sort-control" id="sort-control">
+                    <label for="sort-select" class="sort-control__label">Sort by</label>
+                    <select id="sort-select" class="sort-control__select" onchange="handleSortChange(this.value)">
+                        <option value="rating_desc" {% if current_sort == 'rating_desc' %}selected{% endif %}>Rating (Highest first)</option>
+                        <option value="title_asc" {% if current_sort == 'title_asc' %}selected{% endif %}>Title (A–Z)</option>
+                    </select>
+                </div>
+                <a href="{% url 'movie_create' %}" class="btn btn--primary" id="add-movie-btn">
+                    <span class="btn__icon">+</span> Add Movie
+                </a>
+            </div>
+        </div>
+
+        {% if movie_data %}
+        <div class="movie-grid" id="movie-grid">
+            {% for item in movie_data %}
+            <a href="{% url 'movie_detail' item.movie.pk %}" class="movie-card" id="movie-card-{{ item.movie.pk }}">
+                <div class="movie-card__poster">
+                    {% if item.movie.poster_url %}
+                    <img src="{{ item.movie.poster_url }}" alt="{{ item.movie.title }} poster" class="movie-card__image" loading="lazy">
+                    {% else %}
+                    <div class="movie-card__placeholder">
+                        <span class="movie-card__placeholder-icon">🎬</span>
+                        <span class="movie-card__placeholder-text">No Poster</span>
+                    </div>
+                    {% endif %}
+                    <div class="movie-card__overlay"></div>
+                </div>
+
+                <div class="movie-card__body">
+                    <h3 class="movie-card__title">{{ item.movie.title }}</h3>
+                    <p class="movie-card__director">
+                        <span class="movie-card__director-label">Directed by</span>
+                        {{ item.movie.director }}
+                    </p>
+
+                    <div class="movie-card__ratings">
+                        <div class="rating-badge rating-badge--official" title="Official Rating">
+                            <span class="rating-badge__icon">⭐</span>
+                            <span class="rating-badge__value">{{ item.movie.official_rating }}</span>
+                            <span class="rating-badge__scale">/10</span>
+                        </div>
+                        <div class="rating-badge rating-badge--user" title="Average User Rating">
+                            <span class="rating-badge__icon">👤</span>
+                            {% if item.avg_rating > 0 %}
+                            <span class="rating-badge__value">{{ item.avg_rating }}</span>
+                            <span class="rating-badge__scale">/5</span>
+                            {% else %}
+                            <span class="rating-badge__value rating-badge__value--none">—</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if item.review_count > 0 %}
+                    <p class="movie-card__reviews">{{ item.review_count }} review{{ item.review_count|pluralize }}</p>
+                    {% endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state" id="empty-state">
+            <div class="empty-state__icon">🎥</div>
+            <h3 class="empty-state__title">No movies yet</h3>
+            <p class="empty-state__text">Start building your catalog by adding your first movie.</p>
+            <a href="{% url 'movie_create' %}" class="btn btn--primary btn--lg" id="empty-add-movie-btn">
+                <span class="btn__icon">+</span> Add Your First Movie
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function handleSortChange(value) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('sort', value);
+        window.location.href = url.toString();
+    }
+</script>
+{% endblock %}

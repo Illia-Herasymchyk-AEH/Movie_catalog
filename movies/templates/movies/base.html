@@ -1,0 +1,56 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Movie Catalog{% endblock %}</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar" id="main-navbar">
+        <div class="navbar__container">
+            <a href="{% url 'movie_list' %}" class="navbar__brand">
+                <span class="navbar__icon">🎬</span>
+                <span class="navbar__title">MovieCatalog</span>
+            </a>
+            <div class="navbar__actions">
+                <a href="{% url 'movie_list' %}" class="navbar__link">Browse</a>
+                <a href="{% url 'movie_create' %}" class="btn btn--primary btn--sm">
+                    <span class="btn__icon">+</span> Add Movie
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    {% if messages %}
+    <div class="messages-container" id="messages-container">
+        {% for message in messages %}
+        <div class="message message--{{ message.tags }}" id="flash-message-{{ forloop.counter }}">
+            <span class="message__text">{{ message }}</span>
+            <button class="message__close" onclick="this.parentElement.remove()" aria-label="Close message">×</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer__container">
+            <p>&copy; {% now "Y" %} MovieCatalog. Built with Django.</p>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/main.js' %}"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
